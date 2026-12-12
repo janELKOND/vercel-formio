@@ -35,7 +35,7 @@
 
 <main class="wrap one">
   <h1>7 dní jedál na chudnutie po 40-ke</h1>
-  <p class="lead">Z bežných potravín a na tvoje kalórie. Najprv si ich vypočítaj.</p>
+  <p class="lead">Z bežných potravín a na tvoje kalórie. Vypočítaj si ich a jedálniček ti pošlem e-mailom.</p>
 
   <form class="card" id="calc" novalidate>
     <div class="pair">
@@ -65,12 +65,10 @@
     </div>
 
     <div class="card" id="gate">
-      <h2>Otvor si týždeň jedál</h2>
-      <p>Raňajky, obed, olovrant a večera na 7 dní a nákupný zoznam.</p>
+      <h2>Kam ti pošlem jedálniček?</h2>
+      <p>7 dní jedál na tvoje kalórie a nákupný zoznam.</p>
       <form id="leadForm" novalidate>
-        <div class="field"><label for="lName">Meno</label><input id="lName" autocomplete="given-name" maxlength="100"></div>
         <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
-        <div class="field"><label for="lPhone">Telefón</label><input id="lPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="0900 123 456" aria-describedby="phoneHint"><small id="phoneHint">Ak sa ozvem, budem to ja osobne. Číslo nikomu nedávam.</small></div>
         <div class="field"><label for="lBarrier">Čo ti doteraz najviac bránilo? (nepovinné)</label>
           <select id="lBarrier">
             <option value="">Vyber, ak chceš</option>
@@ -83,15 +81,19 @@
           </select>
         </div>
         <div class="hp" aria-hidden="true"><input id="lHp" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-        <label class="check"><input type="checkbox" id="lConsent"><span>Súhlasím so spracovaním údajov, aby mi Ján mohol ukázať jedálniček a ozvať sa mi e-mailom alebo telefonicky kvôli konzultácii. <a href="https://jankaras.valyra.sk/ochrana-udajov" target="_blank" rel="noopener">Viac</a></span></label>
+        <label class="check"><input type="checkbox" id="lConsent"><span>Súhlasím so spracovaním údajov, aby mi Ján poslal jedálniček a ozval sa mi e-mailom kvôli konzultácii. <a href="https://jankaras.valyra.sk/ochrana-udajov" target="_blank" rel="noopener">Viac</a></span></label>
         <label class="check" id="lMeasureWrap"><input type="checkbox" id="lMeasure"><span>Nepovinné: súhlasím s meraním účinnosti reklamy cez Meta (pixel a Conversions API). Súhlas môžem kedykoľvek odvolať e-mailom.</span></label>
         <p class="err" id="leadErr" role="alert"></p>
-        <button type="submit" class="btn" id="leadSubmit">Ukázať jedálniček</button>
-        <p class="under">Jedálniček sa otvorí hneď na tejto stránke. Nič neplatíš.</p>
+        <button type="submit" class="btn" id="leadSubmit">Pošli mi jedálniček</button>
+        <p class="under">Zadarmo. Príde ti za pár minút.</p>
       </form>
     </div>
 
-    <div id="plan" tabindex="-1" hidden></div>
+    <div class="card" id="sent" tabindex="-1" hidden>
+      <h2>Jedálniček je na ceste</h2>
+      <p>Poslal som ho na <b id="sentTo"></b>. Ak ho o pár minút nevidíš, pozri spam alebo priečinok Reklamy.</p>
+      <button type="button" class="link" id="again">Poslať znova alebo na iný e-mail</button>
+    </div>
 
     <div class="card consult" id="konzultacia" hidden>
       <div id="calStep" hidden>
@@ -122,7 +124,6 @@
 </footer>
 
 <script src="calc.js"></script>
-<script src="menu.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

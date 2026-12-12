@@ -1,8 +1,8 @@
 (function () {
   'use strict';
-  var C = window.FormioCalc, M = window.Menu;
+  var C = window.FormioCalc;
   var $ = function (id) { return document.getElementById(id); };
-  var LEAD_KEY = 'formio_lead', PLAN_KEY = 'formio_jedalnicek', CONSENT_KEY = 'valyra_fb_consent';
+  var SENT_KEY = 'formio_sent', CONSENT_KEY = 'valyra_fb_consent';
   var store = {
     get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -39,8 +39,8 @@
     $('rWhen').textContent = r.reached ? 'Na ' + num(p.goal) + ' kg môžeš byť približne ' + inMonth(r.weeks) + '.'
       : 'Na ' + num(p.goal) + ' kg sa len úpravou jedla dostávaš veľmi pomaly. Pomôže viac pohybu.';
     $('vysledok').hidden = false;
-    var lead = store.get(LEAD_KEY);
-    if (lead) unlock(lead); else { $('gate').hidden = false; $('plan').hidden = true; $('konzultacia').hidden = true; }
+    var sent = store.get(SENT_KEY);
+    if (sent) done(sent); else ask();
   }
   $('calc').addEventListener('input', function (e) { e.target.classList.remove('bad'); e.target.removeAttribute('aria-invalid'); $('calcErr').textContent = ''; });
   $('calc').addEventListener('submit', function (e) {
@@ -55,47 +55,22 @@
     $('vysledok').scrollIntoView({ block: 'start' });
   });
 
-  // ===== JEDÁLNIČEK =====
-  function meal(m, lv, slot) {
-    return '<li><small>' + slot + '</small><b>' + m.n + '</b><p>' + m.s.map(function (x) { return x[0] + ' ' + x[1 + lv] + ' g'; }).join(', ') + '</p></li>';
-  }
-  function planText(lv) {
-    return 'Môj týždeň jedál (' + M.LEVELS[lv].kcal + ' kcal)\n' + M.days.map(function (d) {
-      return '\n' + d[0] + '\n' + d.slice(1).map(function (m, i) { return M.slots[i] + ': ' + m.n + ' (' + m.s.map(function (x) { return x[0] + ' ' + x[1 + lv] + ' g'; }).join(', ') + ')'; }).join('\n');
-    }).join('\n') + '\n\nNákup: ' + M.shopping(lv).map(function (x) { return x[0] + ' ' + x[1] + ' g'; }).join(', ') + '\nhttps://kalkulacka.valyra.sk';
-  }
-  function unlock(lead) {
-    var lv = M.level(state.result.kcal), size = M.LEVELS[lv].kcal;
+  // ===== PO ODOSLANÍ =====
+  function ask() { $('gate').hidden = false; $('sent').hidden = true; $('konzultacia').hidden = true; }
+  function done(sent) {
     $('gate').hidden = true;
-    $('plan').innerHTML = '<h2>Tvoj týždeň jedál</h2><p class="lead">Porcie na ' + num(size) + ' kcal'
-      + (Math.abs(size - state.result.kcal) > 100 ? ', najbližšie k tvojim ' + num(state.result.kcal) + ' kcal' : '') + '. Suroviny sú vážené pred varením.</p>'
-      + '<button type="button" class="ghost" id="savePlan">Uložiť jedálniček</button>'
-      + M.days.map(function (d) { return '<div class="card"><h2>' + d[0] + '</h2><ol class="week">' + d.slice(1).map(function (m, i) { return meal(m, lv, M.slots[i]); }).join('') + '</ol></div>'; }).join('')
-      + '<div class="card"><h2>Nákup na celý týždeň</h2><ul class="shop">' + M.shopping(lv).map(function (x) { return '<li>' + x[0] + ' ' + num(x[1]) + ' g</li>'; }).join('') + '</ul></div>';
-    $('plan').hidden = false;
-    $('savePlan').addEventListener('click', function () {
-      clarityEvent('formio_plan_ulozeny');
-      // Mobil: zdieľanie (v prehliadači Facebooku tlač nefunguje). Počítač: tlač alebo uloženie do PDF.
-      if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: 'Môj jedálniček', text: planText(lv) }).catch(function () {});
-      else window.print();
-    });
-    store.set(PLAN_KEY, state.input);
-
-    var canBook = !lead.booked && lead.track !== 'group';
+    $('sentTo').textContent = sent.email;
+    $('sent').hidden = false;
     $('konzultacia').hidden = false;
-    $('bookedStep').hidden = !lead.booked;
-    $('groupStep').hidden = !!lead.booked || lead.track !== 'group';
-    $('calStep').hidden = !canBook;
-    if (canBook) loadCal(lead);
+    $('bookedStep').hidden = !sent.booked;
+    $('calStep').hidden = !!sent.booked;
+    if (!sent.booked) loadCal(sent);
   }
+  $('again').addEventListener('click', function () { ask(); $('lEmail').focus(); });
 
   // ===== FORMULÁR =====
   function hasConsent() { try { return localStorage.getItem(CONSENT_KEY) === 'granted'; } catch (e) { return false; } }
   $('lMeasureWrap').hidden = hasConsent();
-  function phoneOk(v) {
-    var d = v.replace(/[^\d+]/g, '');
-    return /^\+\d{11,15}$/.test(d) || /^00\d{11,15}$/.test(d) || /^0\d{9}$/.test(d) || /^9\d{8}$/.test(d);
-  }
   function getCookie(n) {
     var m = document.cookie.split('; ').filter(function (x) { return x.indexOf(n + '=') === 0; })[0];
     return m ? decodeURIComponent(m.slice(n.length + 1)) : '';
@@ -129,11 +104,11 @@
     if (!IS_LIVE) { // testovací režim: nič sa neodosiela; ?track=group a ?fail=1 skúšajú ostatné stavy
       window.__lastLead = payload;
       var q = new URLSearchParams(location.search);
-      return new Promise(function (ok, ko) { setTimeout(function () { if (q.get('fail')) ko(new Error('API 500')); else ok({ ok: true, track: q.get('track') || 'individual' }); }, 300); });
+      return new Promise(function (ok, ko) { setTimeout(function () { if (q.get('fail')) ko(new Error('API 500')); else ok({ ok: true }); }, 300); });
     }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
-    return fetch(CONFIG.lead.endpoint, {
+    return fetch(CONFIG.lead.menuEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (out) {
@@ -147,39 +122,31 @@
     e.preventDefault();
     var p = state.input, r = state.result, btn = $('leadSubmit');
     if (btn.disabled) return;
-    var name = $('lName').value.trim(), email = $('lEmail').value.trim(), phone = $('lPhone').value.trim();
-    if (!name) return leadErr('Napíš mi svoje meno.', $('lName'));
+    var email = $('lEmail').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return leadErr('Skontroluj e-mail, niečo v ňom nesedí.', $('lEmail'));
-    if (!phoneOk(phone)) return leadErr('Zadaj telefón v tvare 0900 123 456 alebo +421 900 123 456.', $('lPhone'));
-    if (!$('lConsent').checked) return leadErr('Bez súhlasu so spracovaním údajov ti jedálniček neviem ukázať.', $('lConsent'));
+    if (!$('lConsent').checked) return leadErr('Bez súhlasu so spracovaním údajov ti jedálniček neviem poslať.', $('lConsent'));
     if ($('lMeasure').checked) { try { localStorage.setItem(CONSENT_KEY, 'granted'); } catch (x) {} }
 
     var eventId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'formio-' + Date.now() + '-' + Math.random().toString(16).slice(2);
     var payload = Object.assign({
-      source: p.age >= 40 ? CONFIG.lead.sourceWoman40 : CONFIG.lead.sourceWoman,
-      name: name, email: email, phone: phone, age: p.age,
-      kg: (num(p.weight) + ' → ' + num(p.goal) + ' kg (kalkulačka)').slice(0, 40),
-      // Ján vidí v notifikácii hneď to najdôležitejšie na prvý hovor.
-      barrier: ($('lBarrier').value || 'Brzdu neuviedla') + ' | Jedálniček z kalkulačky | ' + p.age + ' r., ' + p.height + ' cm, BMI ' + r.bmiNow.toFixed(1) + ', ' + r.kcal + ' kcal/deň',
+      email: email, kcal: r.kcal, age: p.age, height: p.height, weight: p.weight, goal: p.goal, barrier: $('lBarrier').value,
       hp: $('lHp').value, elapsedMs: Date.now() - state.resultAt,
-      consent: true, marketingConsent: false, measurementConsent: $('lMeasure').checked || hasConsent(), eventId: eventId
+      consent: true, measurementConsent: $('lMeasure').checked || hasConsent(), eventId: eventId
     }, attribution());
 
-    btn.disabled = true; btn.textContent = 'Otváram…';
-    send(payload).then(function (out) {
-      var track = out.track || 'individual', lead = { name: name, email: email, track: track, at: Date.now() };
-      trackEvent('Lead', { content_name: 'formio_plan', lead_track: track }, { eventID: eventId });
-      if (track === 'individual') trackEvent('Contact', { content_name: 'formio_plan', lead_track: track }, { eventID: eventId + '-contact' });
-      try { if (typeof clarity === 'function') clarity('set', 'lead_track', track); } catch (x) {}
-      store.set(LEAD_KEY, lead);
-      unlock(lead);
-      $('plan').focus({ preventScroll: true });
-      $('plan').scrollIntoView({ block: 'start' });
+    btn.disabled = true; btn.textContent = 'Posielam…';
+    send(payload).then(function () {
+      var sent = { email: email, at: Date.now() };
+      trackEvent('Lead', { content_name: 'formio_jedalnicek' }, { eventID: eventId });
+      store.set(SENT_KEY, sent);
+      done(sent);
+      $('sent').focus({ preventScroll: true });
+      $('sent').scrollIntoView({ block: 'start' });
     }).catch(function (err) {
       var msg = String(err && err.message || '');
-      if (/telef|e-mail|meno|súhlas/i.test(msg)) return leadErr(msg);
-      $('leadErr').innerHTML = 'Odoslanie sa nepodarilo, tvoje údaje ostali vyplnené. Skús to ešte raz alebo mi napíš na <a href="https://wa.me/' + CONFIG.contact.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>.';
-    }).then(function () { btn.disabled = false; btn.textContent = 'Ukázať jedálniček'; });
+      if (/e-mail|súhlas|jedálniček|zajtra|kalórie/i.test(msg)) return leadErr(msg);
+      $('leadErr').innerHTML = 'Odoslanie sa nepodarilo. Skús to ešte raz alebo mi napíš na <a href="https://wa.me/' + CONFIG.contact.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>.';
+    }).then(function () { btn.disabled = false; btn.textContent = 'Pošli mi jedálniček'; });
   });
 
   // ===== CAL.COM =====
@@ -195,12 +162,12 @@
         p(cal, ar); };
     })(window, 'https://app.cal.com/embed/embed.js', 'init');
     Cal('init', { origin: 'https://cal.com' });
-    Cal('inline', { elementOrSelector: '#cal-inline', calLink: CONFIG.lead.calLink, config: { layout: 'column_view', name: lead.name, email: lead.email } });
+    Cal('inline', { elementOrSelector: '#cal-inline', calLink: CONFIG.lead.calLink, config: { layout: 'column_view', email: lead.email } });
     Cal('ui', { theme: 'light', cssVarsPerTheme: { light: { 'cal-brand': '#A9523A' } }, hideEventTypeDetails: true });
     Cal('on', { action: 'bookingSuccessful', callback: function (e) {
       var det = (e && e.detail && e.detail.data) || {}, uid = (det.booking && det.booking.uid) || det.uid || '';
       trackEvent('Schedule', { content_name: 'formio_plan' }, uid ? { eventID: String(uid).slice(0, 200) } : {});
-      var s = store.get(LEAD_KEY) || lead; s.booked = true; store.set(LEAD_KEY, s);
+      var s = store.get(SENT_KEY) || lead; s.booked = true; store.set(SENT_KEY, s);
       $('calStep').hidden = true; $('bookedStep').hidden = false;
       $('konzultacia').scrollIntoView({ block: 'center' });
     } });
@@ -210,10 +177,5 @@
   document.querySelectorAll('[data-contact]').forEach(function (a) {
     a.addEventListener('click', function () { trackEvent('Contact', { content_name: a.dataset.contact + '_footer' }); });
   });
-  var saved = store.get(PLAN_KEY);
-  if (saved && store.get(LEAD_KEY)) {
-    ['weight', 'goal', 'height', 'age', 'activity'].forEach(function (k) { $(k).value = saved[k]; });
-    state.counted = true; show(saved);
-  }
   if (!IS_LIVE) document.body.insertAdjacentHTML('afterbegin', '<div class="testbar">Testovací režim: formulár nič neodosiela a nič sa nemeria.</div>');
 })();

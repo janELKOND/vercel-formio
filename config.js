@@ -4,6 +4,8 @@ var CONFIG = {
   lead: {
     // Leady idú do rovnakého systému ako jankaras.valyra.sk (Supabase coaching_leads, notifikácia, CAPI, follow-up).
     endpoint: 'https://ztuudcgmzbkkbldnkqay.supabase.co/functions/v1/coachingLead',
+    // Formulár „Kam ti pošlem jedálniček?“ (funkcia jedalnicekLead pošle jedálniček e-mailom).
+    menuEndpoint: 'https://ztuudcgmzbkkbldnkqay.supabase.co/functions/v1/jedalnicekLead',
     calLink: 'jan-karas-kdm2il/30min',
     // Zdroj podľa toho, kto kalkulačku vyplnil (v coachingLead riadi vekový limit a rod v e-mailoch).
     sourceWoman: 'formio-kalkulacka',
