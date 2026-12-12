@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kedy môžeš byť na svojej váhe? Kalkulačka zadarmo | Formio</title>
-<meta name="description" content="Za minútu uvidíš reálny mesiac, kedy môžeš byť na svojej váhe, kalórie na deň a prvý týždeň. Kalkulačka od trénera Jána Karasa, ktorý schudol 45 kg.">
+<title>7 dní jedál na chudnutie po 40-ke | Formio</title>
+<meta name="description" content="Vypočítaj si kalórie a otvor si týždeň jedál z bežných potravín s nákupným zoznamom. Od trénera Jána Karasa.">
 <link rel="canonical" href="https://kalkulacka.valyra.sk/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kalkulacka.valyra.sk/">
-<meta property="og:title" content="Kedy môžeš byť na svojej váhe?">
-<meta property="og:description" content="Reálny mesiac, kalórie na deň a prvý týždeň. Za minútu a zadarmo.">
+<meta property="og:title" content="7 dní jedál na chudnutie po 40-ke">
+<meta property="og:description" content="Z bežných potravín, na tvoje kalórie, s nákupným zoznamom. Zadarmo.">
 <meta property="og:image" content="https://kalkulacka.valyra.sk/icons/icon-512.png">
 <meta property="og:locale" content="sk_SK">
 <meta name="theme-color" content="#FBF7F3">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="app.css">
 <script src="config.js"></script>
 </head>
-<body data-state="intro">
+<body>
 <a class="skip" href="#kalkulacka">Prejsť na kalkulačku</a>
 
 <header class="top">
@@ -33,221 +33,85 @@
   </div>
 </header>
 
-<main>
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy only-intro">
-      <p class="eyebrow">Od trénera, ktorý sám schudol 45 kg</p>
-      <h1>Kedy môžeš byť na svojej váhe?</h1>
-      <p class="lead">Zadaj pár údajov a uvidíš reálny mesiac, kalórie na deň a svoj prvý týždeň. Trvá to minútu a nič neplatíš.</p>
+<main class="wrap one">
+  <h1>7 dní jedál na chudnutie po 40-ke</h1>
+  <p class="lead">Z bežných potravín a na tvoje kalórie. Najprv si ich vypočítaj.</p>
+
+  <form class="card" id="calc" novalidate>
+    <div class="pair">
+      <div class="field"><label for="weight">Váha (kg)</label><input id="weight" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="goal">Cieľ (kg)</label><input id="goal" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="height">Výška (cm)</label><input id="height" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="age">Vek</label><input id="age" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="activity">Koľko sa hýbeš</label>
+      <select id="activity">
+        <option value="1.2">Väčšinou sedím</option>
+        <option value="1.375" selected>Chodím a občas cvičím</option>
+        <option value="1.55">Cvičím 3 až 5× týždenne</option>
+        <option value="1.725">Ťažká fyzická práca alebo denný tréning</option>
+      </select>
+    </div>
+    <p class="err" id="calcErr" role="alert"></p>
+    <button type="submit" class="btn">Ukáž moje kalórie</button>
+    <noscript><p class="err">Kalkulačka potrebuje zapnutý JavaScript.</p></noscript>
+  </form>
+
+  <section id="vysledok" hidden>
+    <div class="card" aria-live="polite">
+      <p>Na chudnutie jedz približne</p>
+      <p class="big"><span id="rKcal"></span> <small>kcal denne</small></p>
+      <p id="rWhen"></p>
     </div>
 
-    <!-- ===== KALKULAČKA ===== -->
-    <form class="card calc only-intro" id="kalkulacka" novalidate>
-      <button type="button" class="resume" id="resume" hidden>Máš tu uložený plán. <b>Otvoriť ho ›</b></button>
-      <div class="progress" id="progress"><span id="progressText">Krok 1 zo 4</span><i><b id="progressBar"></b></i></div>
-
-      <fieldset class="step" data-step="1">
-        <legend tabindex="-1">Tvoja váha</legend>
-        <div class="preview">
-          <p class="preview-out" aria-live="polite">Približne <b id="previewMonth"></b></p>
-          <svg id="previewCurve" viewBox="0 0 320 120" aria-hidden="true"></svg>
+    <div class="card" id="gate">
+      <h2>Otvor si týždeň jedál</h2>
+      <p>Raňajky, obed, olovrant a večera na 7 dní a nákupný zoznam.</p>
+      <form id="leadForm" novalidate>
+        <div class="field"><label for="lName">Meno</label><input id="lName" autocomplete="given-name" maxlength="100"></div>
+        <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
+        <div class="field"><label for="lPhone">Telefón</label><input id="lPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="0900 123 456" aria-describedby="phoneHint"><small id="phoneHint">Ak sa ozvem, budem to ja osobne. Číslo nikomu nedávam.</small></div>
+        <div class="field"><label for="lBarrier">Čo ti doteraz najviac bránilo? (nepovinné)</label>
+          <select id="lBarrier">
+            <option value="">Vyber, ak chceš</option>
+            <option>Hlad a večerné chute</option>
+            <option>Nemám na to čas</option>
+            <option>Neviem, čo mám jesť</option>
+            <option>Po pár týždňoch to vzdám</option>
+            <option>Jem málo, a aj tak nechudnem</option>
+            <option>Jedálničky sú na mňa zložité</option>
+          </select>
         </div>
-        <div class="two">
-          <div class="field">
-            <label for="weight">Dnes</label>
-            <div class="num"><input id="weight" inputmode="decimal" value="80" maxlength="5" autocomplete="off"><span>kg</span></div>
-            <input type="range" id="weightR" min="45" max="150" step="1" value="80" aria-label="Dnešná váha">
-          </div>
-          <div class="field">
-            <label for="goal">Cieľ</label>
-            <div class="num"><input id="goal" inputmode="decimal" value="70" maxlength="5" autocomplete="off"><span>kg</span></div>
-            <input type="range" id="goalR" min="45" max="150" step="1" value="70" aria-label="Cieľová váha">
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset class="step" data-step="2" hidden>
-        <legend tabindex="-1">Niečo o tebe</legend>
-        <div class="seg" role="radiogroup" aria-label="Pohlavie">
-          <label><input type="radio" name="gender" value="f"><span>Žena</span></label>
-          <label><input type="radio" name="gender" value="m"><span>Muž</span></label>
-        </div>
-        <div class="two">
-          <div class="field">
-            <label for="age">Vek</label>
-            <div class="num"><input id="age" inputmode="numeric" maxlength="2" autocomplete="off"><span>rokov</span></div>
-          </div>
-          <div class="field">
-            <label for="height">Výška</label>
-            <div class="num"><input id="height" inputmode="numeric" maxlength="3" autocomplete="off"><span>cm</span></div>
-          </div>
-        </div>
-        <p class="hint">Podľa toho vyrátam, koľko energie telo denne spáli.</p>
-      </fieldset>
-
-      <fieldset class="step" data-step="3" hidden>
-        <legend tabindex="-1">Ako vyzerá tvoj bežný deň?</legend>
-        <div class="opts">
-          <label><input type="radio" name="activity" value="1.2"><span><b>Väčšinou sedím</b>práca pri stole, auto, večer gauč</span></label>
-          <label><input type="radio" name="activity" value="1.375"><span><b>Som dosť na nohách</b>domácnosť, deti, prechádzky, občas cvičenie</span></label>
-          <label><input type="radio" name="activity" value="1.55"><span><b>Pravidelne cvičím</b>3 až 5 tréningov týždenne</span></label>
-          <label><input type="radio" name="activity" value="1.725"><span><b>Fyzická práca alebo denný tréning</b>telo ide naplno skoro každý deň</span></label>
-        </div>
-        <p class="hint">Ak váhaš medzi dvoma, vyber tú nižšiu. Výsledok bude bližšie k realite.</p>
-      </fieldset>
-
-      <fieldset class="step" data-step="4" hidden>
-        <legend tabindex="-1">Čo ti doteraz najviac bránilo?</legend>
-        <div class="chips" id="barriers" role="radiogroup" aria-label="Čo ti doteraz najviac bránilo?"></div>
-        <p class="sub-q" id="startQ">Kedy chceš začať?</p>
-        <div class="chips" role="radiogroup" aria-labelledby="startQ">
-          <label><input type="radio" name="start" value="Hneď"><span>Hneď</span></label>
-          <label><input type="radio" name="start" value="Do mesiaca"><span>Do mesiaca</span></label>
-          <label><input type="radio" name="start" value="Zatiaľ len pozerám"><span>Zatiaľ len pozerám</span></label>
-        </div>
-      </fieldset>
-
-      <p class="err" id="calcErr" role="alert"></p>
-      <div class="nav">
-        <button type="button" class="back" id="back" hidden>Späť</button>
-        <button type="submit" class="btn" id="next">Pokračovať</button>
-      </div>
-    </form>
-
-    <!-- ===== VÝSLEDOK ===== -->
-    <div class="result only-result" id="vysledok" tabindex="-1">
-      <h1 id="rTitle"></h1>
-      <p class="lead" id="rSub"></p>
-
-      <div class="card chart-card">
-        <div class="chart" id="chart">
-          <svg id="curve" viewBox="0 0 640 260" role="img" aria-labelledby="curveDesc"></svg>
-          <div class="tip" id="tip" hidden></div>
-        </div>
-        <p class="sr" id="curveDesc"></p>
-      </div>
-
-      <dl class="stats">
-        <div><dt>Kalórie na chudnutie</dt><dd><b id="rKcal"></b> kcal/deň</dd></div>
-        <div><dt>Na udržanie váhy</dt><dd><b id="rMaintain"></b> kcal/deň</dd></div>
-        <div><dt>BMI dnes a v cieli</dt><dd><b id="rBmi"></b> <span id="rBmiLabel"></span></dd></div>
-      </dl>
-      <p class="note-card" id="rBoost" hidden></p>
-
-      <div class="card brake">
-        <p class="kicker">Čo ti doteraz bránilo</p>
-        <h2 id="rBrakeTitle"></h2>
-        <p id="rBrakeTip"></p>
-      </div>
-
-      <!-- FORMULÁR -->
-      <div class="card gate" id="gate">
-        <h2>Odomkni si celý plán</h2>
-        <ul class="ticks">
-          <li>Bielkoviny, sacharidy a tuky na deň, aj s tým, čo to znamená na tanieri</li>
-          <li>Váha, na ktorej môžeš byť každý mesiac až do cieľa</li>
-          <li>Prvý týždeň deň po dni, vrátane 20-minútového tréningu doma</li>
-        </ul>
-        <form id="leadForm" novalidate>
-          <div class="field"><label for="lName">Meno</label><input id="lName" autocomplete="given-name" maxlength="100"></div>
-          <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
-          <div class="field"><label for="lPhone">Telefón</label><input id="lPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="0900 123 456" aria-describedby="phoneHint"><small id="phoneHint">Ak sa ozvem, budem to ja osobne. Číslo nikomu nedávam.</small></div>
-          <div class="hp" aria-hidden="true"><input id="lHp" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
-          <label class="check"><input type="checkbox" id="lConsent"><span>Súhlasím so spracovaním údajov, aby mi Ján mohol pripraviť plán a ozvať sa mi e-mailom alebo telefonicky kvôli konzultácii. <a href="https://jankaras.valyra.sk/ochrana-udajov" target="_blank" rel="noopener">Viac</a></span></label>
-          <label class="check" id="lMeasureWrap"><input type="checkbox" id="lMeasure"><span>Nepovinné: súhlasím s meraním účinnosti reklamy cez Meta (pixel a Conversions API). Súhlas môžem kedykoľvek odvolať e-mailom.</span></label>
-          <p class="err" id="leadErr" role="alert"></p>
-          <button type="submit" class="btn" id="leadSubmit">Odomknúť môj plán</button>
-          <p class="under">Plán sa otvorí hneď na tejto stránke. Nič neplatíš.</p>
-        </form>
-      </div>
-
-      <!-- PLÁN (naplní sa až po odomknutí) -->
-      <div id="plan" tabindex="-1" hidden></div>
-
-      <!-- KONZULTÁCIA -->
-      <div class="card consult" id="konzultacia" hidden>
-        <div id="calStep" hidden>
-          <h2>Prejdi si plán so mnou</h2>
-          <p>Vyber si 30 minút na nezáväznú online konzultáciu. Pozrieme sa na tvoje čísla, na tvoj bežný deň a na to, čo si už skúšal<span class="fem">a</span>. Na konci ti otvorene poviem, či ti viem pomôcť. Nič na nej neplatíš.</p>
-          <div id="cal-inline"></div>
-          <p class="under">Kalendár sa nenačítal? <a href="https://cal.com/jan-karas-kdm2il/30min" target="_blank" rel="noopener">Otvor ho v novom okne</a>.</p>
-        </div>
-        <div id="groupStep" hidden>
-          <h2>Ozvem sa ti osobne</h2>
-          <p>Do 2 pracovných dní sa ti ozvem a navrhnem, aké vedenie bude sedieť práve tebe. Plán máš medzitým k dispozícii tu.</p>
-        </div>
-        <div id="bookedStep" hidden>
-          <h2>Vidíme sa na konzultácii</h2>
-          <p>Potvrdenie s odkazom na hovor máš v e-maile. Priprav si 30 minút v pokoji a otvor si pri tom tento plán.</p>
-        </div>
-      </div>
-
-      <button type="button" class="link" id="edit">Zmeniť údaje</button>
-      <p class="fine">Výsledok je orientačný výpočet pre zdravých dospelých, nie lekárske odporúčanie. Pri tehotenstve, dojčení, cukrovke, liekoch na štítnu žľazu alebo poruche príjmu potravy sa najprv poraď s lekárom. BMI nerozlišuje svaly a tuk.</p>
+        <div class="hp" aria-hidden="true"><input id="lHp" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+        <label class="check"><input type="checkbox" id="lConsent"><span>Súhlasím so spracovaním údajov, aby mi Ján mohol ukázať jedálniček a ozvať sa mi e-mailom alebo telefonicky kvôli konzultácii. <a href="https://jankaras.valyra.sk/ochrana-udajov" target="_blank" rel="noopener">Viac</a></span></label>
+        <label class="check" id="lMeasureWrap"><input type="checkbox" id="lMeasure"><span>Nepovinné: súhlasím s meraním účinnosti reklamy cez Meta (pixel a Conversions API). Súhlas môžem kedykoľvek odvolať e-mailom.</span></label>
+        <p class="err" id="leadErr" role="alert"></p>
+        <button type="submit" class="btn" id="leadSubmit">Ukázať jedálniček</button>
+        <p class="under">Jedálniček sa otvorí hneď na tejto stránke. Nič neplatíš.</p>
+      </form>
     </div>
-  </div>
-</section>
 
-<section class="band only-intro">
-  <div class="wrap">
-    <h2>Čo uvidíš po štyroch otázkach</h2>
-    <div class="split">
-      <div>
-        <h3>Hneď, bez e-mailu</h3>
-        <ul class="ticks">
-          <li>Mesiac, kedy môžeš byť v cieli, a krivku cesty k nemu</li>
-          <li>Kalórie na chudnutie aj na udržanie váhy</li>
-          <li>Radu k tomu, čo ťa doteraz brzdilo</li>
-        </ul>
+    <div id="plan" tabindex="-1" hidden></div>
+
+    <div class="card consult" id="konzultacia" hidden>
+      <div id="calStep" hidden>
+        <h2>Nechceš to riešiť sama?</h2>
+        <p>Za 30 minút zistíme, prečo ti váha nejde dole a či ti s tým viem pomôcť. Nič na tom neplatíš.</p>
+        <div id="cal-inline"></div>
+        <p class="under">Kalendár sa nenačítal? <a href="https://cal.com/jan-karas-kdm2il/30min" target="_blank" rel="noopener">Otvor ho v novom okne</a>.</p>
       </div>
-      <div>
-        <h3>Po odomknutí plánu</h3>
-        <ul class="ticks">
-          <li>Bielkoviny, sacharidy a tuky na deň</li>
-          <li>Váhu, na ktorej môžeš byť každý mesiac</li>
-          <li>Prvý týždeň deň po dni a 20-minútový tréning doma</li>
-        </ul>
+      <div id="groupStep" hidden>
+        <h2>Ozvem sa ti osobne</h2>
+        <p>Do 2 pracovných dní sa ti ozvem a navrhnem, aké vedenie bude sedieť práve tebe.</p>
+      </div>
+      <div id="bookedStep" hidden>
+        <h2>Vidíme sa na konzultácii</h2>
+        <p>Potvrdenie s odkazom na hovor máš v e-maile. Priprav si 30 minút v pokoji.</p>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="dark">
-  <div class="wrap story">
-    <div class="ba">
-      <figure><img src="https://kviz.valyra.sk/img/jan-pred-133.jpg" width="500" height="760" loading="lazy" alt="Ján Karas pred desiatimi rokmi, 133 kg"><figcaption>133 kg</figcaption></figure>
-      <figure><img src="https://kviz.valyra.sk/img/jan-dnes-88.jpg" width="500" height="760" loading="lazy" alt="Ján Karas dnes, 88 kg"><figcaption>dnes 88 kg</figcaption></figure>
-    </div>
-    <div>
-      <h2>Schudol som 45 kg. Trvalo mi to dva roky.</h2>
-      <p>Pred desiatimi rokmi som vážil 133 kg. Šlo to pomaly, bez hladoviek, a práve preto si tú váhu držím už 8 rokov.</p>
-      <p>Kalkulačka ráta s rovnakým prístupom. Ukáže ti tempo, ktoré sa dá vydržať popri práci a rodine, aj keď bude cieľ o pár mesiacov ďalej, než dúfaš.</p>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Ženy, ktoré som viedol</h2>
-    <div class="proof">
-      <figure><img src="https://kviz.valyra.sk/img/clientka-20kg.webp" width="1100" height="916" loading="lazy" alt="Klientka pred a po schudnutí 20 kg"><figcaption><b>20 kg za 5 mesiacov</b>Stravu a pohyb sme každý týždeň upravovali podľa výsledkov.</figcaption></figure>
-      <figure><img src="https://kviz.valyra.sk/img/clientka-15kg.webp" width="1400" height="1168" loading="lazy" alt="Klientka v rokoch 2024, 2025 a 2026: 85, 75 a 70 kg"><figcaption><b>Z 85 na 70 kg, a drží sa</b>Kilá šli dole postupne počas dvoch rokov.</figcaption></figure>
-    </div>
-    <p class="fine">Výsledky sú z môjho individuálneho vedenia, nie z kalkulačky. Každé telo je iné a výsledky sa líšia.</p>
-  </div>
-</section>
-
-<section class="band only-intro">
-  <div class="wrap narrow">
-    <h2>Na čo sa ľudia pýtajú</h2>
-    <details><summary>Ako presný je ten mesiac?</summary><p>Je to odhad. Počítam ho vzorcom Mifflin–St Jeor, miernym deficitom 500 kcal denne a týždeň po týždni ho upravujem podľa klesajúcej váhy. Preto vo výsledku uvidíš aj rozpätie. Skutočnosť posunie zlý týždeň, choroba či dovolenka.</p></details>
-    <details><summary>Prečo mi nevyšlo rýchlejšie chudnutie?</summary><p>Kalkulačka nikdy nepôjde pod 1 200 kcal u žien a 1 500 kcal u mužov. Pod touto hranicou sa ťažko zje dosť bielkovín a hlad väčšinou vyhrá.</p></details>
-    <details><summary>Prečo je plán zadarmo a načo ti je môj telefón?</summary><p>Živím sa tým, že ľudí vediem osobne. Niektorí sa po pláne rozhodnú pre konzultáciu, preto si pýtam kontakt. Plán ti ostane, aj keď si termín nikdy nevyberieš.</p></details>
-    <details><summary>Dojčím alebo som po pôrode. Platia tie čísla aj pre mňa?</summary><p>Nie celkom. Pri dojčení telo potrebuje viac energie, než kalkulačka ukáže. Na konzultácii to prejdeme zvlášť a s cvičením začni, až keď ti to povolí lekár.</p></details>
-    <a class="btn btn-in" href="#kalkulacka">Vypočítať môj mesiac</a>
-  </div>
-</section>
+    <p class="fine">Kalórie sú orientačný výpočet a jedálniček je vzorový týždeň, nie lekárske odporúčanie. Ak máš alergiu, cukrovku, ochorenie obličiek alebo štítnej žľazy, berieš lieky, si tehotná alebo dojčíš, poraď sa najprv s lekárom.</p>
+  </section>
 </main>
 
 <footer>
@@ -257,9 +121,8 @@
   </div>
 </footer>
 
-<div class="sticky only-intro" id="sticky"><a class="btn" href="#kalkulacka">Vypočítať môj mesiac</a></div>
-
 <script src="calc.js"></script>
+<script src="menu.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

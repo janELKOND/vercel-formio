@@ -1,6 +1,6 @@
 // Formio service worker – HTML vždy zo siete (aby sa nové verzie hneď prejavili), offline záloha z cache.
-const CACHE = 'formio-v9';
-const FILES = ['/', '/app.css', '/config.js', '/calc.js', '/app.js', '/merania.html', '/merania.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'formio-v10';
+const FILES = ['/', '/app.css', '/config.js', '/calc.js', '/menu.js', '/app.js', '/merania.html', '/merania.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
