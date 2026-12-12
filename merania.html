@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moje merania | Formio</title>
+<meta name="description" content="Váha, miery a fotky raz týždenne. Uložené len v tvojom mobile.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF7F3">
+<meta name="apple-mobile-web-app-title" content="Formio">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">Formio</a>
+    <a href="/">Kalkulačka</a>
+  </div>
+</header>
+
+<main class="wrap track">
+  <h1>Moje merania</h1>
+  <p class="lead">Raz týždenne, v ten istý deň ráno. Všetko ostáva uložené len v tomto zariadení.</p>
+
+  <div class="card" id="statsCard" hidden>
+    <h2>Posledný záznam</h2>
+    <div class="three" id="stats"></div>
+  </div>
+
+  <div class="card" id="chartCard" hidden>
+    <h2>Vývoj</h2>
+    <div class="tabs" id="tabs"></div>
+    <canvas id="trackChart" height="180" role="img" aria-label="Graf vývoja zvolenej miery. Všetky hodnoty sú v histórii nižšie."></canvas>
+  </div>
+
+  <form class="card" id="entry" novalidate>
+    <h2>Nové meranie</h2>
+    <div class="two">
+      <div class="field"><label for="trackDate">Dátum</label><input type="date" id="trackDate"></div>
+      <div class="field"><label for="tWeight">Váha</label><div class="num"><input id="tWeight" inputmode="decimal" autocomplete="off"><span>kg</span></div></div>
+      <div class="field"><label for="tWaist">Pás</label><div class="num"><input id="tWaist" inputmode="decimal" autocomplete="off"><span>cm</span></div></div>
+      <div class="field"><label for="tHips">Boky</label><div class="num"><input id="tHips" inputmode="decimal" autocomplete="off"><span>cm</span></div></div>
+      <div class="field"><label for="tArm">Paža</label><div class="num"><input id="tArm" inputmode="decimal" autocomplete="off"><span>cm</span></div></div>
+      <div class="field"><label for="tThigh">Stehno</label><div class="num"><input id="tThigh" inputmode="decimal" autocomplete="off"><span>cm</span></div></div>
+    </div>
+    <div class="field photo-box">
+      <label for="tPhoto">Fotka (nepovinné)</label>
+      <img id="photoPreview" alt="Náhľad fotky" hidden>
+      <input type="file" id="tPhoto" accept="image/*" style="padding:12px 14px">
+    </div>
+    <p class="err" id="trackErr" role="alert"></p>
+    <div class="nav"><button type="submit" class="btn">Uložiť meranie</button></div>
+  </form>
+
+  <div class="card" id="historyCard" hidden>
+    <h2>História</h2>
+    <ul class="hist" id="history"></ul>
+  </div>
+</main>
+
+<dialog id="photoModal"><img id="photoModalImg" alt="Fotka pokroku"><form method="dialog"><button class="btn" style="width:100%">Zavrieť</button></form></dialog>
+
+<footer><div class="wrap"><p><a href="/">Kalkulačka</a> <a href="https://jankaras.valyra.sk/ochrana-udajov" target="_blank" rel="noopener">Ochrana údajov</a></p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" defer></script>
+<script src="merania.js" defer></script>
+</body>
+</html>
